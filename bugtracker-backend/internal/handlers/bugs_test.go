@@ -7,16 +7,25 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+
+	"bugtracker-backend/internal/testutil"
 
 	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestCreateBug(t *testing.T) {
+	os.Setenv("DB_PATH", testutil.GetTestDBPath())
+	defer testutil.CleanupTestDB()
+
 	err := db.Init()
 	assert.NoError(t, err)
-	defer db.Cleanup()
+	defer func() {
+		db.CleanupTestDB()
+		db.Cleanup()
+	}()
 
 	tests := []struct {
 		name           string
@@ -84,9 +93,15 @@ func TestCreateBug(t *testing.T) {
 }
 
 func TestGetBug(t *testing.T) {
+	os.Setenv("DB_PATH", testutil.GetTestDBPath())
+	defer testutil.CleanupTestDB()
+
 	err := db.Init()
 	assert.NoError(t, err)
-	defer db.Cleanup()
+	defer func() {
+		db.CleanupTestDB()
+		db.Cleanup()
+	}()
 
 	// Create a test bug first
 	bug := &models.Bug{
